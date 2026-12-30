@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Listen Song Studio — Remote Audio Tuning for Creators</title>
+<meta name="description" content="I fix stream audio remotely, on the gear you already own. No new hardware required.">
+<style>
+  :root{
+    --bg:#0c0c0e;
+    --panel:#151518;
+    --text:#e9e9ec;
+    --muted:#9a9aa3;
+    --accent:#5eead4;
+    --line:rgba(255,255,255,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 24px}
+
+  /* ---------- nav ---------- */
+  nav{
+    position:sticky;top:0;z-index:10;
+    background:rgba(12,12,14,.82);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:600;letter-spacing:.02em;font-size:15px}
+  .logo span{color:var(--accent)}
+  nav a.cta{
+    color:var(--bg);background:var(--accent);
+    padding:9px 18px;border-radius:999px;
+    text-decoration:none;font-size:14px;font-weight:600;
+  }
+
+  /* ---------- hero ---------- */
+  header{padding:110px 0 90px;position:relative;overflow:hidden}
+  header::before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(700px 320px at 50% -10%,rgba(94,234,212,.10),transparent 70%);
+    pointer-events:none;
+  }
+  .eyebrow{
+    display:inline-block;font-size:12.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--accent);
+    border:1px solid rgba(94,234,212,.3);
+    padding:5px 14px;border-radius:999px;margin-bottom:28px;
+  }
+  h1{
+    font-size:clamp(2rem,5.4vw,3.35rem);
+    line-height:1.13;letter-spacing:-.025em;font-weight:650;
+    margin-bottom:24px;
+  }
+  h1 em{font-style:normal;color:var(--accent)}
+  .lede{font-size:clamp(1.02rem,2vw,1.2rem);color:var(--muted);max-width:600px;margin-bottom:38px}
+  .btn{
+    display:inline-block;background:var(--accent);color:var(--bg);
+    padding:15px 30px;border-radius:999px;
+    text-decoration:none;font-weight:650;font-size:15.5px;
+    transition:transform .15s ease,box-shadow .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(94,234,212,.22)}
+  .btn-ghost{
+    background:transparent;color:var(--text);
+    border:1px solid var(--line);margin-left:10px;
+  }
+  .hero-note{margin-top:22px;font-size:13.5px;color:var(--muted)}
+
+  /* ---------- waveform ---------- */
+  .wave{display:flex;align-items:flex-end;gap:3px;height:44px;margin-bottom:34px}
+  .wave i{
+    display:block;width:3px;background:var(--accent);
+    border-radius:2px;opacity:.55;
+    animation:pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+  @media (prefers-reduced-motion:reduce){.wave i{animation:none;transform:scaleY(.6)}}
+
+  /* ---------- sections ---------- */
+  section{padding:78px 0;border-top:1px solid var(--line)}
+  h2{
+    font-size:clamp(1.4rem,3vw,1.85rem);letter-spacing:-.015em;
+    font-weight:640;margin-bottom:14px;
+  }
+  .sub{color:var(--muted);margin-bottom:44px;max-width:600px}
+
+  /* ---------- cards ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(238px,1fr));gap:16px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:16px;padding:26px 24px;
+  }
+  .card h3{font-size:15.5px;font-weight:640;margin-bottom:9px}
+  .card p{font-size:14.5px;color:var(--muted);line-height:1.6}
+  .num{
+    font-size:12px;letter-spacing:.1em;color:var(--accent);
+    font-weight:700;margin-bottom:14px;display:block;
+  }
+
+  /* ---------- problems ---------- */
+  .problems{list-style:none;display:grid;gap:12px}
+  .problems li{
+    display:flex;gap:14px;align-items:flex-start;
+    padding:17px 20px;background:var(--panel);
+    border:1px solid var(--line);border-radius:12px;
+    font-size:15px;
+  }
+  .problems li::before{
+    content:"→";color:var(--accent);font-weight:700;flex-shrink:0;
+  }
+  .problems code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:13.5px;color:var(--accent);
+    background:rgba(94,234,212,.09);
+    padding:1px 7px;border-radius:5px;
+  }
+
+  /* ---------- process ---------- */
+  .steps{counter-reset:s;list-style:none;display:grid;gap:20px}
+  .steps li{
+    counter-increment:s;position:relative;
+    padding-left:52px;font-size:15px;
+  }
+  .steps li::before{
+    content:counter(s);
+    position:absolute;left:0;top:-2px;
+    width:32px;height:32px;border-radius:50%;
+    border:1px solid var(--line);background:var(--panel);
+    display:flex;align-items:center;justify-content:center;
+    font-size:13.5px;font-weight:700;color:var(--accent);
+  }
+  .steps strong{display:block;margin-bottom:3px;font-weight:640}
+  .steps span{color:var(--muted);font-size:14.5px}
+
+  /* ---------- honesty ---------- */
+  .honest{
+    background:var(--panel);border:1px solid var(--line);
+    border-left:3px solid var(--accent);
+    border-radius:12px;padding:28px 26px;
+  }
+  .honest h3{font-size:16px;margin-bottom:14px;font-weight:640}
+  .honest ul{list-style:none;display:grid;gap:11px}
+  .honest li{
+    font-size:14.5px;color:var(--muted);
+    padding-left:22px;position:relative;
+  }
+  .honest li::before{
+    content:"·";position:absolute;left:6px;
+    color:var(--accent);font-weight:700;font-size:18px;line-height:1.3;
+  }
+
+  /* ---------- contact ---------- */
+  #contact{background:linear-gradient(180deg,transparent,rgba(94,234,212,.035))}
+  .contact-box{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:20px;padding:44px 36px;text-align:center;
+  }
+  .contact-box h2{margin-bottom:12px}
+  .contact-box p{color:var(--muted);margin-bottom:30px;max-width:520px;margin-left:auto;margin-right:auto}
+  .form-slot{
+    border:1.5px dashed rgba(94,234,212,.3);
+    border-radius:14px;padding:34px 20px;
+    color:var(--muted);font-size:14px;margin-top:6px;
+  }
+  .contact-alt{margin-top:26px;font-size:14px;color:var(--muted)}
+  .contact-alt a{color:var(--accent);text-decoration:none}
+
+  /* ---------- footer ---------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:34px 0;font-size:13.5px;color:var(--muted);
+  }
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+  footer a{color:var(--muted);text-decoration:none;margin-left:18px}
+  footer a:hover{color:var(--accent)}
+
+  @media(max-width:600px){
+    header{padding:70px 0 60px}
+    section{padding:56px 0}
+    .btn-ghost{margin-left:0;margin-top:10px}
+    .contact-box{padding:32px 22px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">Listen Song <span>Studio</span></div>
+    <a class="cta" href="#contact">Get in touch</a>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <div class="wave" aria-hidden="true">
+      <i style="height:30%;animation-delay:0s"></i>
+      <i style="height:65%;animation-delay:.1s"></i>
+      <i style="height:100%;animation-delay:.2s"></i>
+      <i style="height:45%;animation-delay:.3s"></i>
+      <i style="height:78%;animation-delay:.4s"></i>
+      <i style="height:52%;animation-delay:.5s"></i>
+      <i style="height:90%;animation-delay:.6s"></i>
+      <i style="height:38%;animation-delay:.7s"></i>
+      <i style="height:70%;animation-delay:.8s"></i>
+      <i style="height:48%;animation-delay:.9s"></i>
+      <i style="height:85%;animation-delay:1s"></i>
+      <i style="height:33%;animation-delay:1.1s"></i>
+    </div>
+
+    <span class="eyebrow">Remote audio tuning</span>
+
+    <h1>Your voice should sound as good as you <em>actually</em> sound.</h1>
+
+    <p class="lede">
+      I fix stream audio remotely — on the interface, mic, and software you already own.
+      No new hardware. No preset pack. One session, and it's done.
+    </p>
+
+    <a class="btn" href="#contact">Tell me about your setup →</a>
+    <a class="btn btn-ghost" href="#what">How it works</a>
+
+    <p class="hero-note">Windows or Mac · Any interface · Any mic</p>
+  </div>
+</header>
+
+<section id="why">
+  <div class="wrap">
+    <h2>Why people come to me</h2>
+    <p class="sub">Not because their gear is bad. Because the chain is wrong.</p>
+
+    <div class="grid">
+      <div class="card">
+        <span class="num">01</span>
+        <h3>You already own everything</h3>
+        <p>No shopping list. I work with the interface, mic, and headset you have right now. If something is genuinely holding you back, I'll say so — but most people don't need to buy anything.</p>
+      </div>
+      <div class="card">
+        <span class="num">02</span>
+        <h3>Built for your voice</h3>
+        <p>Not a preset someone else tuned for their mic in their room. Your voice, your mic, your noise floor, your room.</p>
+      </div>
+      <div class="card">
+        <span class="num">03</span>
+        <h3>Free plugins, real results</h3>
+        <p>I build chains from free, properly licensed plugins. You won't be renting your own sound every month, and nothing in your setup depends on a subscription.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="what">
+  <div class="wrap">
+    <h2>What I actually fix</h2>
+    <p class="sub">If you've heard any of these in your own recordings, we can probably solve it in one session.</p>
+
+    <ul class="problems">
+      <li>The <code>echo</code> — your mic picking up your own headphones, or two audio paths fighting each other</li>
+      <li><code>Distorted</code> or clipping audio the moment you get loud</li>
+      <li><code>Muffled</code> sound — like talking through a blanket</li>
+      <li>Constant <code>hiss</code> or <code>hum</code> that no amount of noise reduction removes</li>
+      <li>Voice and music at the wrong levels, so one always drowns the other</li>
+      <li>Audio that sounds fine on your speakers and terrible to everyone watching</li>
+    </ul>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <h2>How a session goes</h2>
+    <p class="sub">Two hours, roughly. You watch the whole thing on your own screen.</p>
+
+    <ol class="steps">
+      <li>
+        <strong>You tell me what's wrong</strong>
+        <span>A clip, a description, or just "it sounds bad and I don't know why". That's enough to start.</span>
+      </li>
+      <li>
+        <strong>I connect and look at your actual setup</strong>
+        <span>You keep visible control the entire time. Nothing is hidden from you.</span>
+      </li>
+      <li>
+        <strong>We build the chain together</strong>
+        <span>Every plugin gets explained. You'll finish knowing what each one does, not just that it's there.</span>
+      </li>
+      <li>
+        <strong>You leave with a working setup and a way back</strong>
+        <span>If you switch to singing, or change your mic, the path to fix it is already documented.</span>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="honest">
+  <div class="wrap">
+    <h2>Things you should know up front</h2>
+    <p class="sub">I'd rather tell you now than have you find out halfway through.</p>
+
+    <div class="honest">
+      <h3>The honest list</h3>
+      <ul>
+        <li><strong>Some software I use is unsigned.</strong> Windows will warn you before installing it. If that's a dealbreaker, tell me — there are alternatives, they're just not identical.</li>
+        <li><strong>A Bluetooth headset can't be tuned properly.</strong> It can technically work, but the mic quality collapses the moment it's used. If that's what you have, I'll tell you how to work around it before you pay me anything.</li>
+        <li><strong>Your setup has a ceiling.</strong> A $40 mic in an untreated room won't sound like a studio. I'll get you as far as your gear allows — and tell you where that line is.</li>
+        <li><strong>I'm not a native English speaker.</strong> If something I say doesn't land, ask me again. That's a fair trade.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-box">
+      <h2>Tell me what you're working with</h2>
+      <p>A few lines about your setup is enough for me to tell you what's realistic — even before you decide anything.</p>
+
+      <!-- 把这段换成 Tally 嵌入代码，或改成 mailto 链接 -->
+      <div class="form-slot">
+        [ 表单占位 — 这里嵌入 Tally / Google Forms 的 iframe ]
+      </div>
+
+      <p class="contact-alt">
+        Or email me directly: <a href="mailto:hello@listensong.studio">hello@listensong.studio</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 Listen Song Studio</div>
+    <div>
+      <a href="#">YouTube</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
